@@ -7,6 +7,7 @@
 > *「网速慢」是结论，不是原因。真正的元凶通常藏在四个代理平面里：TUN 把 ICMP 劫持了、DNS 解析绕了远路、单线程测速撞上了 CDN 的并发上限，或者你连的根本是 2.4 GHz。*
 
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-windows--network--ops-blueviolet)](SKILL.md)
+[![skills.sh](https://skills.sh/b/yuwen773/windows-network-ops)](https://skills.sh/yuwen773/windows-network-ops)
 [![Windows CI](https://github.com/yuwen773/windows-network-ops/actions/workflows/ci.yml/badge.svg)](https://github.com/yuwen773/windows-network-ops/actions/workflows/ci.yml)
 [![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%7C%2011-blue)](SKILL.md)
 [![Runtime](https://img.shields.io/badge/Runtime-Antigravity%20%7C%20Claude%20Code%20%7C%20Codex%20%7C%20Cursor-10b981)](SKILL.md)
