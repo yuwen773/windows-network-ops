@@ -73,6 +73,9 @@ npx skills add yuwen773/windows-network-ops
 # Antigravity: ~/.gemini/config/skills/windows-network-ops
 # 项目通用:    .agents/skills/windows-network-ops
 git clone https://github.com/yuwen773/windows-network-ops ~/.claude/skills/windows-network-ops
+
+# 方式 3：下载 release 里的 .skill 包（离线环境 / 内网分发）
+# 把 windows-network-ops.skill 解压到你的 Skills 目录即可
 ```
 
 装完后，直接对你的 Agent 说这**第一句话**：
@@ -158,7 +161,8 @@ windows-network-ops/
 │   ├── apply-net-tweaks.ps1           # 阶段 3：可逆调优执行器（Dry-Run 默认 + 双开关授权门）
 │   ├── net-profile.ps1                # 阶段 5：多网络环境档案管理（List/Status/Save/Switch/Auto）
 │   ├── offline-baseline.ps1           # 阶段 2：TUN-OFF 离线物理基线采集
-│   └── verify-skill.ps1               # 自动化自检套件（AST + 隐私扫描 + 零参 Dry-Run）
+│   ├── verify-skill.ps1               # 自动化自检套件（AST + 隐私扫描 + 零参 Dry-Run）
+│   └── build_skill.py                 # 打包脚本：校验并生成可分发的 .skill 包
 ├── examples/
 │   └── real-audit-case.md             # 真实脱敏审计全案
 └── tests/

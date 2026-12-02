@@ -40,6 +40,12 @@ machine.
   published repo must be able to check its own contract.
 - **`demo/` + `assets/demo.gif`**: a redacted replay of a real audit session,
   rendered from a captured transcript so anyone can re-record it.
+- **`scripts/build_skill.py` + a `package` CI job**: validates the skill
+  payload and builds a distributable `windows-network-ops.skill` archive
+  (SKILL.md + references/ + scripts/, repository furniture excluded). The
+  package is attached to the release asset list for offline or intranet
+  installs, and CI rebuilds it on every push so it can never drift from the
+  source tree.
 
 ### Fixed
 - **UTF-8 false failure in the verification gate**

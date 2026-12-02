@@ -46,3 +46,24 @@ jobs:
         shell: powershell
         run: |
           powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-skill.ps1
+
+  package:
+    name: package the skill
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate and build the distributable
+        run: python scripts/build_skill.py
+
+      - name: Upload the .skill package
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-network-ops-skill
+          path: dist/*.skill

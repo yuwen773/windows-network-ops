@@ -67,6 +67,9 @@ npx skills add yuwen773/windows-network-ops
 # Claude Code: ~/.claude/skills/windows-network-ops
 # Antigravity: ~/.gemini/config/skills/windows-network-ops
 git clone https://github.com/yuwen773/windows-network-ops ~/.claude/skills/windows-network-ops
+
+# Or grab the .skill package attached to the release (offline / intranet)
+# unzip windows-network-ops.skill into your skills directory
 ```
 
 Then say this to your agent:
@@ -128,7 +131,7 @@ windows-network-ops/
 ├── demo/                              # captured_session.json + render_demo_gif.py
 ├── references/diagnosis-playbook.md   # Bottleneck classification, L2/Mesh decoding, 9-metric table
 ├── scripts/                           # net-audit, net-common, apply-net-tweaks, net-profile,
-│                                      # offline-baseline, verify-skill (all PowerShell 5.1)
+│                                      # offline-baseline, verify-skill, build_skill (PowerShell 5.1 / Python)
 ├── examples/real-audit-case.md        # Full redacted real-world case
 └── tests/                             # test-prompts.json + validate_frontmatter.py
 ```

@@ -5,3 +5,7 @@ undo_*.ps1
 Thumbs.db
 .DS_Store
 .privacy-denylist.local
+
+# Build output - the .skill package is a release asset, not a tracked file.
+dist/
+*.skill
