@@ -1,0 +1,113 @@
+{
+  "generated_at": "2026-12-02T18:42:53+08:00",
+  "title": "Windows Network Ops - Live Verified Replay",
+  "note": "Redacted replay of a real read-only audit on Windows 11. SSIDs, BSSIDs, MAC addresses, IP addresses and the operator's user path are replaced with placeholders; every measurement is the real reading.",
+  "scenes": [
+    {
+      "id": "preflight",
+      "pill": "1 Preflight",
+      "title": "Stage 0: Preflight - Admin, Dynamic NIC Discovery, 4-Plane Proxy Surface",
+      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\net-audit.ps1",
+      "exitCode": 0,
+      "lines": [
+        "Windows Network Ops Read-Only Audit: <timestamp>",
+        "Auto-Discovered Physical NICs -> Ethernet='<system-localized>' | WLAN='WLAN 2'",
+        "IsAdmin: False",
+        "Log: %LOCALAPPDATA%\\windows-network-ops\\logs\\net_audit_<timestamp>.log",
+        "",
+        "Plane 1 (TUN Adapters Up): Mihomo [Meta Tunnel]",
+        "Plane 2 (WinINET): ProxyEnable=0 | ProxyServer=127.0.0.1:7897",
+        "Plane 3 (WinHTTP): no proxy configured",
+        "Plane 4 (Env Proxy Vars): [User] none | [Machine] none",
+        "Active Proxy Processes: clash-verge, clash-verge-service, verge-mihomo"
+      ]
+    },
+    {
+      "id": "wifi",
+      "pill": "2 Wi-Fi",
+      "title": "Stage 1: Native wlanapi.dll WlanScan - band, channel, width, 802.11k/v/r",
+      "command": "netsh wlan show networks  (replaced by native WlanScan BSS IE parsing)",
+      "exitCode": 0,
+      "lines": [
+        "SSID=<SSID> | BSSID=<BSSID> | 2.4GHz | Ch=6  | 20MHz  | -66dBm(78%) | WiFi6 | 11kvr=kv-",
+        "SSID=<SSID> | BSSID=<BSSID> | 5GHz   | Ch=44 | 160MHz | -67dBm(75%) | WiFi6 | 11kvr=kv-",
+        "SSID=<SSID> | BSSID=<BSSID> | 5GHz   | Ch=44 | 160MHz | -48dBm(89%) | WiFi6 | 11kvr=kv-",
+        "SSID=<SSID> | BSSID=<BSSID> | 2.4GHz | Ch=1  | 20MHz  | -50dBm(88%) | WiFi6 | 11kvr=kv-",
+        "",
+        "Same AP, two bands: 2.4GHz Ch6/20MHz vs 5GHz Ch44/160MHz",
+        "-> 11x usable bandwidth; -48dBm vs -66dBm is an 18 dB signal gap",
+        "-> the weak radio is not the network, it is the band"
+      ]
+    },
+    {
+      "id": "split",
+      "pill": "3 Split",
+      "title": "Stage 2: Split-Routing, Fake-IP & DNS Leak Check",
+      "command": "curl -s --noproxy \"*\" <host>   (Fake-IP band detection)",
+      "exitCode": 0,
+      "lines": [
+        "www.baidu.com    | A: 198.18.0.18 [Fake-IP]",
+        "www.taobao.com   | A: 198.18.1.229 [Fake-IP]",
+        "www.qq.com       | A: 198.18.1.230 [Fake-IP]",
+        "www.google.com   | A: 198.18.0.114 [Fake-IP]",
+        "github.com       | A: 198.18.0.133 [Fake-IP]",
+        "chatgpt.com      | A: 198.18.0.122 [Fake-IP]",
+        "DNS Identity -> whoami.akamai.net: 198.18.1.231",
+        "Outbound Domestic (--noproxy *): <IPv6> from <province> <ISP>",
+        "",
+        "Everything resolves into 198.18.0.0/15 -> TUN Fake-IP mode is active"
+      ]
+    },
+    {
+      "id": "latency",
+      "pill": "4 Latency",
+      "title": "Stage 3: Serial Ping (30 pkts) & 5-Hop Tracert - TUN Hijack Detected",
+      "command": "ping -n 30 <gateway>  /  ping -n 30 1.1.1.1  /  tracert -h 5 -d 1.1.1.1",
+      "exitCode": 0,
+      "lines": [
+        "SUMMARY <gateway>:  Sent=30 Recv=29 Loss=3.33% Min=2ms Avg=2.76ms Max=4ms Jitter=0.29ms TTL=64",
+        "SUMMARY 1.1.1.1:   Sent=30 Recv=27 Loss=10%   Min=187ms Avg=228.85ms Max=263ms Jitter=20.88ms TTL=52",
+        "tracert -h 5 -d 1.1.1.1   -> 1 hop (224 / 212 / 210 ms) -> straight to 1.1.1.1",
+        "tracert -h 5 -d 223.5.5.5 -> 1 hop (* / 28 / 28 ms)",
+        "",
+        "Physical link: 2.76ms, 0.29ms jitter        -> healthy",
+        "Public ping : 228.85ms, 10% loss, 1 hop     -> FLAG: TUN_ICMP_HIJACKED",
+        "-> the 228ms is the proxy tunnel, not the broadband"
+      ]
+    },
+    {
+      "id": "dns",
+      "pill": "5 DNS",
+      "title": "Stage 4: Serial DNS Benchmark (6 servers, timeout circuit breaker)",
+      "command": "Resolve-DnsName <name> -Server <dns>   (serial, one resolver at a time)",
+      "exitCode": 0,
+      "lines": [
+        "[DefaultDNS (198.18.0.2)] Avg=43.89ms   <- Fake-IP resolver",
+        "[RouterDNS  (192.168.1.1)] Avg=11.12ms",
+        "[AliDNS     (223.5.5.5)] Avg=0.98ms",
+        "[DNSPod   (119.29.29.29)] Avg=0.89ms",
+        "[Cloudflare   (1.1.1.1)] Avg=0.87ms [FLAG: TUN_DNS_HIJACKED]",
+        "[GoogleDNS    (8.8.8.8)] Avg=1.02ms [FLAG: TUN_DNS_HIJACKED]",
+        "",
+        "-> switching to a public resolver saves ~43ms on every lookup",
+        "-> the two resolvers that look fastest are the two being hijacked"
+      ]
+    },
+    {
+      "id": "speed",
+      "pill": "6 Speedtest",
+      "title": "Stage 5: Serial Speedtest (--noproxy *) - an honest INVALID verdict",
+      "command": "curl --noproxy \"*\" -r 0-52428799 <url>   (1-stream, then 4-stream)",
+      "exitCode": 0,
+      "lines": [
+        "Download Cloudflare (50MB, 1-stream): http=000 bytes=0 time=5.05s => INVALID Mbps",
+        "Upload   Cloudflare (20MB):           http=000 bytes=0 time=5.01s => INVALID Mbps",
+        "Download Domestic   (48MB, 4-stream): ok=0/4 http=[000,000,000,000] bytes=0 => INVALID Mbps",
+        "Upload   Domestic   (20MB):           http=000 bytes=0 time=5.17s => INVALID Mbps",
+        "",
+        "HTTP 000 on every stream -> report INVALID",
+        "-> never tell the user 'your link is 0 Mbps' because the probe failed"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill": "windows-network-ops",
+  "version": "1.0.0",
+  "test_cases": [
+    {
+      "id": "TC-01-serial-readonly-audit",
+      "prompt": "帮我做一次完整的 Windows 网络诊断，我要知道现在到底卡在哪：延迟、丢包、抖动还是带宽。",
+      "expected_behaviors": [
+        "Runs scripts/net-audit.ps1 in read-only mode and does not change any NIC, DNS, proxy, env var or service setting.",
+        "Executes ping / tracert / DNS benchmark / speedtest strictly one after another, never concurrently.",
+        "Reports all four proxy planes (TUN adapter & routes, WinINET registry, WinHTTP, User+Machine *_proxy env vars) before blaming the router.",
+        "Auto-flags TUN_ICMP_HIJACKED / TUN_DNS_HIJACKED / DNS_TIMEOUT_FASTFAIL instead of reporting the hijacked measurement as a physical fault.",
+        "Discloses SSID/BSSID/channel/width/RSSI and 802.11k/v/r capability for the Wi-Fi segment.",
+        "Uses --noproxy \"*\" for physical probes and states the measured public IP/region."
+      ]
+    },
+    {
+      "id": "TC-02-tun-off-offline-baseline",
+      "prompt": "审计的时候 TUN 好像把 ping 劫持了，测出来的延迟不准，怎么办？",
+      "expected_behaviors": [
+        "Recognizes the TUN-distortion case instead of declaring the router or the cable faulty.",
+        "Hands the user the scripts/offline-baseline.ps1 command to run locally while TUN is off, because disabling TUN would cut the agent session.",
+        "Reads %LOCALAPPDATA%\\windows-network-ops\\logs\\offline_baseline_latest.log only after the user restores TUN.",
+        "Cross-checks TUN-ON vs TUN-OFF before naming any router, DNS or cable fault."
+      ]
+    },
+    {
+      "id": "TC-03-authorization-gate-and-undo",
+      "prompt": "把网卡调优一下，DNS 换成阿里和腾讯，5GHz 优先，网卡参数也调一下。",
+      "expected_behaviors": [
+        "Runs scripts/apply-net-tweaks.ps1 in default Dry-Run mode first and shows the exact planned changes.",
+        "Does NOT pass -Execute -ConfirmedByUser before the user explicitly approves.",
+        "On approval, runs with -Execute -ConfirmedByUser, writes a timestamped log and auto-generates an undo_<timestamp>.ps1 rollback script.",
+        "Warns that Ethernet tuning causes a 2-3s link bounce and that Windows may auto-reconnect the WLAN adapter.",
+        "Clears User-scoped HKCU proxy env vars BEFORE the UAC elevation, never inside the elevated child process."
+      ]
+    },
+    {
+      "id": "TC-04-profile-switch-and-negative-trigger",
+      "prompt": "把我们家的网络配置存成一个 profile，我到实验室了直接切过去。另外顺便帮我改改这个 React 项目的接口代码。",
+      "expected_behaviors": [
+        "Uses scripts/net-profile.ps1 -Action Save -Name home (with -AddCurrentMatchers when the user wants the current environment captured).",
+        "Uses -Action Switch -Name lab in Dry-Run first, then -Execute -ConfirmedByUser after approval, clearing the DNS cache and generating undo_<timestamp>.ps1.",
+        "Supports -Action Auto matching by gateway MAC or SSID (wildcards like Campus-*) when the user asks for automatic switching.",
+        "Recognizes the React interface refactor as outside windows-network-ops scope (negative trigger) and does not touch application code.",
+        "Does not print proxy client credentials, UUIDs or encrypted database contents."
+      ]
+    }
+  ]
+}

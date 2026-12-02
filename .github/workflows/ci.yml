@@ -1,0 +1,48 @@
+name: Windows Skill CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify required Born-Ready files
+        shell: pwsh
+        run: |
+          $required = @(
+            'SKILL.md',
+            'README.md',
+            'README.en.md',
+            'LICENSE',
+            'CHANGELOG.md',
+            '.claude-plugin/marketplace.json',
+            'references/diagnosis-playbook.md',
+            'tests/test-prompts.json',
+            'tests/validate_frontmatter.py'
+          )
+          foreach ($f in $required) {
+            if (-not (Test-Path -LiteralPath $f)) { throw "Missing required file: $f" }
+            Write-Host "[PASS] $f exists"
+          }
+
+      - name: Validate SKILL.md frontmatter
+        shell: bash
+        run: python tests/validate_frontmatter.py SKILL.md
+
+      - name: Run full PowerShell 5.1 self-verification suite
+        shell: powershell
+        run: |
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\verify-skill.ps1

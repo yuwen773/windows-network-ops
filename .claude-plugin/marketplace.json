@@ -1,0 +1,30 @@
+{
+  "name": "windows-network-ops",
+  "owner": {
+    "name": "yuwen773"
+  },
+  "metadata": {
+    "description": "Windows 10/11 network diagnostician - strictly-serial read-only audit across all 4 proxy planes, TUN-distortion-aware latency/DNS/speed measurement, reversible UAC-gated tuning, and multi-environment profile switching.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "windows-network-ops",
+      "source": "./",
+      "description": "Evidence-first Windows 10/11 network audit, Wi-Fi/Mesh channel analysis, TUN split-routing diagnosis, reversible tuning with undo rollback, and home/campus/lab profile switching.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "windows",
+        "network-diagnosis",
+        "wifi",
+        "mesh",
+        "tun",
+        "split-routing",
+        "dns",
+        "latency",
+        "powershell"
+      ]
+    }
+  ]
+}
